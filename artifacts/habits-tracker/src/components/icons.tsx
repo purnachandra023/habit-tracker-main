@@ -1,4 +1,4 @@
-import { Sun, Moon, Heart, Star, Zap, Droplet, Flame, Leaf, Coffee, Book, Music, Activity } from "lucide-react";
+import { Sun, Moon, Heart, Star, Zap, Droplet, Flame, Leaf, Coffee, Book, Music, Activity, Wind } from "lucide-react";
 
 export const Icons = {
   sun: Sun,
@@ -12,5 +12,6 @@ export const Icons = {
   coffee: Coffee,
   book: Book,
   music: Music,
-  running: Activity
+  running: Activity,
+  wind: Wind,
 };

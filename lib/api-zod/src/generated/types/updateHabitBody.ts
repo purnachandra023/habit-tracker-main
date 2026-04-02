@@ -12,4 +12,6 @@ export interface UpdateHabitBody {
   description?: string | null;
   color?: string;
   icon?: string;
+  /** @nullable */
+  reminderTime?: string | null;
 }

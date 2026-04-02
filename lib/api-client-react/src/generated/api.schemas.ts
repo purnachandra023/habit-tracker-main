@@ -20,6 +20,8 @@ export interface Habit {
   description?: string | null;
   color: string;
   icon: string;
+  /** @nullable */
+  reminderTime?: string | null;
   createdAt: string;
 }
 
@@ -29,6 +31,8 @@ export interface CreateHabitBody {
   description?: string | null;
   color: string;
   icon: string;
+  /** @nullable */
+  reminderTime?: string | null;
 }
 
 export interface UpdateHabitBody {
@@ -37,6 +41,8 @@ export interface UpdateHabitBody {
   description?: string | null;
   color?: string;
   icon?: string;
+  /** @nullable */
+  reminderTime?: string | null;
 }
 
 export interface Completion {

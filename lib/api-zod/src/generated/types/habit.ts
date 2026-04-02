@@ -13,5 +13,7 @@ export interface Habit {
   description?: string | null;
   color: string;
   icon: string;
+  /** @nullable */
+  reminderTime?: string | null;
   createdAt: Date;
 }

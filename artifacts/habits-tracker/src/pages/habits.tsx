@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Pencil, Trash2, Loader2, X, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, X, Check, Clock, Bell } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetHabits,
@@ -26,7 +26,7 @@ const PRESET_COLORS = [
 const ICON_OPTIONS = [
   "sun", "moon", "heart", "star", "zap",
   "droplet", "flame", "leaf", "coffee", "book",
-  "music", "running",
+  "music", "running", "wind",
 ] as const;
 
 type HabitFormData = {
@@ -34,6 +34,7 @@ type HabitFormData = {
   description: string;
   color: string;
   icon: string;
+  reminderTime: string;
 };
 
 const defaultForm: HabitFormData = {
@@ -41,6 +42,7 @@ const defaultForm: HabitFormData = {
   description: "",
   color: "#4ade80",
   icon: "star",
+  reminderTime: "",
 };
 
 export default function HabitsPage() {
@@ -97,6 +99,7 @@ export default function HabitsPage() {
       description: habit.description || "",
       color: habit.color,
       icon: habit.icon,
+      reminderTime: habit.reminderTime || "",
     });
     setShowForm(false);
   }
@@ -109,6 +112,7 @@ export default function HabitsPage() {
       description: form.description || null,
       color: form.color,
       icon: form.icon,
+      reminderTime: form.reminderTime || null,
     };
     if (editingId !== null) {
       updateHabit.mutate({ id: editingId, data: payload });
@@ -219,6 +223,34 @@ export default function HabitsPage() {
                   })}
                 </div>
               </div>
+              <div>
+                <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-muted-foreground" />
+                  Daily Reminder (optional)
+                </label>
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <input
+                      type="time"
+                      data-testid="input-reminder-time"
+                      value={form.reminderTime}
+                      onChange={(e) => setForm({ ...form, reminderTime: e.target.value })}
+                      className="pl-9 pr-3 py-2 rounded-lg border border-input bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                    />
+                  </div>
+                  {form.reminderTime && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, reminderTime: "" })}
+                      className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                    >
+                      <X className="w-3 h-3" /> Clear
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1.5">An alarm will ring each day at this time as a reminder.</p>
+              </div>
               <div className="flex gap-3 pt-2">
                 <Button
                   type="submit"
@@ -286,6 +318,12 @@ export default function HabitsPage() {
                     <h3 className="font-medium text-foreground truncate">{habit.name}</h3>
                     {habit.description && (
                       <p className="text-sm text-muted-foreground truncate mt-0.5">{habit.description}</p>
+                    )}
+                    {habit.reminderTime && (
+                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                        <Bell className="w-3 h-3" />
+                        {formatTime(habit.reminderTime)}
+                      </span>
                     )}
                   </div>
                   <div className="absolute left-0 top-4 bottom-4 w-1.5 rounded-r-full" style={{ backgroundColor: habit.color + "66" }} />

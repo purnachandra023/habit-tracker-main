@@ -24,6 +24,7 @@ export const GetHabitsResponseItem = zod.object({
   description: zod.string().nullish(),
   color: zod.string(),
   icon: zod.string(),
+  reminderTime: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const GetHabitsResponse = zod.array(GetHabitsResponseItem);
@@ -36,6 +37,7 @@ export const CreateHabitBody = zod.object({
   description: zod.string().nullish(),
   color: zod.string(),
   icon: zod.string(),
+  reminderTime: zod.string().nullish(),
 });
 
 /**
@@ -51,6 +53,7 @@ export const GetHabitResponse = zod.object({
   description: zod.string().nullish(),
   color: zod.string(),
   icon: zod.string(),
+  reminderTime: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -66,6 +69,7 @@ export const UpdateHabitBody = zod.object({
   description: zod.string().nullish(),
   color: zod.string().optional(),
   icon: zod.string().optional(),
+  reminderTime: zod.string().nullish(),
 });
 
 export const UpdateHabitResponse = zod.object({
@@ -74,6 +78,7 @@ export const UpdateHabitResponse = zod.object({
   description: zod.string().nullish(),
   color: zod.string(),
   icon: zod.string(),
+  reminderTime: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 

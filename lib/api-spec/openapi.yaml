@@ -262,6 +262,8 @@ components:
           type: string
         icon:
           type: string
+        reminderTime:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
@@ -283,6 +285,8 @@ components:
           type: string
         icon:
           type: string
+        reminderTime:
+          type: ["string", "null"]
       required:
         - name
         - color
@@ -299,6 +303,8 @@ components:
           type: string
         icon:
           type: string
+        reminderTime:
+          type: ["string", "null"]
 
     Completion:
       type: object

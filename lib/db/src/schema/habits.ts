@@ -8,6 +8,7 @@ export const habitsTable = pgTable("habits", {
   description: text("description"),
   color: text("color").notNull().default("#4ade80"),
   icon: text("icon").notNull().default("star"),
+  reminderTime: text("reminder_time"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
