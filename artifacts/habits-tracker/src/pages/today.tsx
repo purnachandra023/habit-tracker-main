@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { format, parseISO } from "date-fns";
+import { format } from "date-fns";
+import { Link } from "wouter";
 import { useGetHabits, useGetTodayStats, useGetHabitCompletions, useCreateCompletion, useDeleteCompletion, getGetTodayStatsQueryKey, getGetHabitCompletionsQueryKey, getGetWeeklyStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, BookOpen, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
 import { Progress } from "@/components/ui/progress";
@@ -71,6 +72,26 @@ export default function TodayPage() {
         )}
       </header>
 
+      {/* Guide CTA */}
+      <Link href="/guide">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="group flex items-center gap-4 p-4 bg-primary/5 border border-primary/20 rounded-2xl cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-all duration-300"
+          data-testid="link-guide-cta"
+        >
+          <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center text-primary">
+            <BookOpen className="w-5 h-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-foreground">Explore Asanas & Exercises</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Step-by-step guides for meditation poses and workouts</p>
+          </div>
+          <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all duration-300 flex-shrink-0" />
+        </motion.div>
+      </Link>
+
       {habits?.length === 0 ? (
         <div className="text-center py-16 bg-card/50 rounded-2xl border border-dashed border-border">
           <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -110,6 +131,12 @@ export default function TodayPage() {
   );
 }
 
+const GUIDE_LABELS: Record<string, string> = {
+  sun: "meditation", moon: "meditation", leaf: "meditation",
+  heart: "meditation", droplet: "meditation",
+  zap: "exercises", flame: "exercises", running: "exercises",
+};
+
 function HabitRow({ habit, todayStr, onToggle, isPending }: { habit: any, todayStr: string, onToggle: (val: boolean) => void, isPending: boolean }) {
   const { data: completions } = useGetHabitCompletions(habit.id);
   const isCompleted = useMemo(() => {
@@ -117,6 +144,7 @@ function HabitRow({ habit, todayStr, onToggle, isPending }: { habit: any, todayS
   }, [completions, todayStr]);
 
   const IconComponent = (Icons as any)[habit.icon] || Icons.star;
+  const guideTab = GUIDE_LABELS[habit.icon] || null;
 
   return (
     <div 
@@ -174,6 +202,17 @@ function HabitRow({ habit, todayStr, onToggle, isPending }: { habit: any, todayS
           )}>
             {habit.description}
           </p>
+        )}
+        {guideTab && (
+          <Link
+            href="/guide"
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1 mt-1.5 text-xs text-primary/70 hover:text-primary font-medium transition-colors"
+            data-testid={`link-guide-habit-${habit.id}`}
+          >
+            <BookOpen className="w-3 h-3" />
+            View {guideTab} guide
+          </Link>
         )}
       </div>
       

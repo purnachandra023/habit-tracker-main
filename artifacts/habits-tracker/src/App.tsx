@@ -10,6 +10,7 @@ import { Layout } from "@/components/layout";
 const TodayPage = React.lazy(() => import("@/pages/today").then(m => ({ default: m.default })));
 const HabitsPage = React.lazy(() => import("@/pages/habits").then(m => ({ default: m.default })));
 const StatsPage = React.lazy(() => import("@/pages/stats").then(m => ({ default: m.default })));
+const GuidePage = React.lazy(() => import("@/pages/guide").then(m => ({ default: m.default })));
 
 const queryClient = new QueryClient();
 
@@ -21,6 +22,7 @@ function Router() {
           <Route path="/" component={TodayPage} />
           <Route path="/habits" component={HabitsPage} />
           <Route path="/stats" component={StatsPage} />
+          <Route path="/guide" component={GuidePage} />
           <Route component={NotFound} />
         </Switch>
       </React.Suspense>
