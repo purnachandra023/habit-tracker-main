@@ -48,6 +48,12 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 - `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
 - `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
 
+## Artifacts
+
+### `artifacts/habits-tracker` (`@workspace/habits-tracker`)
+
+React + Vite daily habits tracker frontend. Three pages: Today (check off habits), Habits (CRUD management), Stats (streaks + weekly chart). Uses `framer-motion` for animations, `recharts` for the bar chart, `wouter` for routing, and `@workspace/api-client-react` generated hooks.
+
 ## Packages
 
 ### `artifacts/api-server` (`@workspace/api-server`)

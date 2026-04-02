@@ -14,3 +14,136 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all habits
+ */
+export const GetHabitsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  color: zod.string(),
+  icon: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const GetHabitsResponse = zod.array(GetHabitsResponseItem);
+
+/**
+ * @summary Create a new habit
+ */
+export const CreateHabitBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  color: zod.string(),
+  icon: zod.string(),
+});
+
+/**
+ * @summary Get a single habit
+ */
+export const GetHabitParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetHabitResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  color: zod.string(),
+  icon: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a habit
+ */
+export const UpdateHabitParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateHabitBody = zod.object({
+  name: zod.string().optional(),
+  description: zod.string().nullish(),
+  color: zod.string().optional(),
+  icon: zod.string().optional(),
+});
+
+export const UpdateHabitResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  color: zod.string(),
+  icon: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a habit
+ */
+export const DeleteHabitParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Get completions for a habit
+ */
+export const GetHabitCompletionsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetHabitCompletionsResponseItem = zod.object({
+  id: zod.number(),
+  habitId: zod.number(),
+  completedDate: zod.coerce.date(),
+  createdAt: zod.coerce.date(),
+});
+export const GetHabitCompletionsResponse = zod.array(
+  GetHabitCompletionsResponseItem,
+);
+
+/**
+ * @summary Mark a habit as complete for a date
+ */
+export const CreateCompletionBody = zod.object({
+  habitId: zod.number(),
+  completedDate: zod.coerce.date(),
+});
+
+/**
+ * @summary Unmark a habit completion for a date
+ */
+export const DeleteCompletionBody = zod.object({
+  habitId: zod.number(),
+  completedDate: zod.coerce.date(),
+});
+
+/**
+ * @summary Get today's completion stats
+ */
+export const GetTodayStatsResponse = zod.object({
+  total: zod.number(),
+  completed: zod.number(),
+  percentage: zod.number(),
+});
+
+/**
+ * @summary Get current streaks for all habits
+ */
+export const GetStreaksResponseItem = zod.object({
+  habitId: zod.number(),
+  habitName: zod.string(),
+  currentStreak: zod.number(),
+  longestStreak: zod.number(),
+});
+export const GetStreaksResponse = zod.array(GetStreaksResponseItem);
+
+/**
+ * @summary Get weekly completion rates for the past 7 days
+ */
+export const GetWeeklyStatsResponseItem = zod.object({
+  date: zod.coerce.date(),
+  total: zod.number(),
+  completed: zod.number(),
+  percentage: zod.number(),
+});
+export const GetWeeklyStatsResponse = zod.array(GetWeeklyStatsResponseItem);

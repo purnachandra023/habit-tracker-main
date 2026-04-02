@@ -8,3 +8,70 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface Habit {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  color: string;
+  icon: string;
+  createdAt: string;
+}
+
+export interface CreateHabitBody {
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  color: string;
+  icon: string;
+}
+
+export interface UpdateHabitBody {
+  name?: string;
+  /** @nullable */
+  description?: string | null;
+  color?: string;
+  icon?: string;
+}
+
+export interface Completion {
+  id: number;
+  habitId: number;
+  completedDate: string;
+  createdAt: string;
+}
+
+export interface CreateCompletionBody {
+  habitId: number;
+  completedDate: string;
+}
+
+export interface DeleteCompletionBody {
+  habitId: number;
+  completedDate: string;
+}
+
+export interface TodayStats {
+  total: number;
+  completed: number;
+  percentage: number;
+}
+
+export interface HabitStreak {
+  habitId: number;
+  habitName: string;
+  currentStreak: number;
+  longestStreak: number;
+}
+
+export interface DayStat {
+  date: string;
+  total: number;
+  completed: number;
+  percentage: number;
+}

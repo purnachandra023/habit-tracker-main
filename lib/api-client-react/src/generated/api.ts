@@ -5,18 +5,33 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  Completion,
+  CreateCompletionBody,
+  CreateHabitBody,
+  DayStat,
+  DeleteCompletionBody,
+  ErrorResponse,
+  Habit,
+  HabitStreak,
+  HealthStatus,
+  TodayStats,
+  UpdateHabitBody,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +107,897 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all habits
+ */
+export const getGetHabitsUrl = () => {
+  return `/api/habits`;
+};
+
+export const getHabits = async (options?: RequestInit): Promise<Habit[]> => {
+  return customFetch<Habit[]>(getGetHabitsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetHabitsQueryKey = () => {
+  return [`/api/habits`] as const;
+};
+
+export const getGetHabitsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getHabits>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getHabits>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetHabitsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getHabits>>> = ({
+    signal,
+  }) => getHabits({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getHabits>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetHabitsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getHabits>>
+>;
+export type GetHabitsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all habits
+ */
+
+export function useGetHabits<
+  TData = Awaited<ReturnType<typeof getHabits>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getHabits>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetHabitsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new habit
+ */
+export const getCreateHabitUrl = () => {
+  return `/api/habits`;
+};
+
+export const createHabit = async (
+  createHabitBody: CreateHabitBody,
+  options?: RequestInit,
+): Promise<Habit> => {
+  return customFetch<Habit>(getCreateHabitUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createHabitBody),
+  });
+};
+
+export const getCreateHabitMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createHabit>>,
+    TError,
+    { data: BodyType<CreateHabitBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createHabit>>,
+  TError,
+  { data: BodyType<CreateHabitBody> },
+  TContext
+> => {
+  const mutationKey = ["createHabit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createHabit>>,
+    { data: BodyType<CreateHabitBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createHabit(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateHabitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createHabit>>
+>;
+export type CreateHabitMutationBody = BodyType<CreateHabitBody>;
+export type CreateHabitMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new habit
+ */
+export const useCreateHabit = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createHabit>>,
+    TError,
+    { data: BodyType<CreateHabitBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createHabit>>,
+  TError,
+  { data: BodyType<CreateHabitBody> },
+  TContext
+> => {
+  return useMutation(getCreateHabitMutationOptions(options));
+};
+
+/**
+ * @summary Get a single habit
+ */
+export const getGetHabitUrl = (id: number) => {
+  return `/api/habits/${id}`;
+};
+
+export const getHabit = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Habit> => {
+  return customFetch<Habit>(getGetHabitUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetHabitQueryKey = (id: number) => {
+  return [`/api/habits/${id}`] as const;
+};
+
+export const getGetHabitQueryOptions = <
+  TData = Awaited<ReturnType<typeof getHabit>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getHabit>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetHabitQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getHabit>>> = ({
+    signal,
+  }) => getHabit(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getHabit>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetHabitQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getHabit>>
+>;
+export type GetHabitQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get a single habit
+ */
+
+export function useGetHabit<
+  TData = Awaited<ReturnType<typeof getHabit>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getHabit>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetHabitQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a habit
+ */
+export const getUpdateHabitUrl = (id: number) => {
+  return `/api/habits/${id}`;
+};
+
+export const updateHabit = async (
+  id: number,
+  updateHabitBody: UpdateHabitBody,
+  options?: RequestInit,
+): Promise<Habit> => {
+  return customFetch<Habit>(getUpdateHabitUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateHabitBody),
+  });
+};
+
+export const getUpdateHabitMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateHabit>>,
+    TError,
+    { id: number; data: BodyType<UpdateHabitBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateHabit>>,
+  TError,
+  { id: number; data: BodyType<UpdateHabitBody> },
+  TContext
+> => {
+  const mutationKey = ["updateHabit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateHabit>>,
+    { id: number; data: BodyType<UpdateHabitBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateHabit(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateHabitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateHabit>>
+>;
+export type UpdateHabitMutationBody = BodyType<UpdateHabitBody>;
+export type UpdateHabitMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update a habit
+ */
+export const useUpdateHabit = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateHabit>>,
+    TError,
+    { id: number; data: BodyType<UpdateHabitBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateHabit>>,
+  TError,
+  { id: number; data: BodyType<UpdateHabitBody> },
+  TContext
+> => {
+  return useMutation(getUpdateHabitMutationOptions(options));
+};
+
+/**
+ * @summary Delete a habit
+ */
+export const getDeleteHabitUrl = (id: number) => {
+  return `/api/habits/${id}`;
+};
+
+export const deleteHabit = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteHabitUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteHabitMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteHabit>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteHabit>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteHabit"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteHabit>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteHabit(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteHabitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteHabit>>
+>;
+
+export type DeleteHabitMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a habit
+ */
+export const useDeleteHabit = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteHabit>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteHabit>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteHabitMutationOptions(options));
+};
+
+/**
+ * @summary Get completions for a habit
+ */
+export const getGetHabitCompletionsUrl = (id: number) => {
+  return `/api/habits/${id}/completions`;
+};
+
+export const getHabitCompletions = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Completion[]> => {
+  return customFetch<Completion[]>(getGetHabitCompletionsUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetHabitCompletionsQueryKey = (id: number) => {
+  return [`/api/habits/${id}/completions`] as const;
+};
+
+export const getGetHabitCompletionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getHabitCompletions>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getHabitCompletions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetHabitCompletionsQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getHabitCompletions>>
+  > = ({ signal }) => getHabitCompletions(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getHabitCompletions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetHabitCompletionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getHabitCompletions>>
+>;
+export type GetHabitCompletionsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get completions for a habit
+ */
+
+export function useGetHabitCompletions<
+  TData = Awaited<ReturnType<typeof getHabitCompletions>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getHabitCompletions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetHabitCompletionsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Mark a habit as complete for a date
+ */
+export const getCreateCompletionUrl = () => {
+  return `/api/completions`;
+};
+
+export const createCompletion = async (
+  createCompletionBody: CreateCompletionBody,
+  options?: RequestInit,
+): Promise<Completion> => {
+  return customFetch<Completion>(getCreateCompletionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createCompletionBody),
+  });
+};
+
+export const getCreateCompletionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCompletion>>,
+    TError,
+    { data: BodyType<CreateCompletionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCompletion>>,
+  TError,
+  { data: BodyType<CreateCompletionBody> },
+  TContext
+> => {
+  const mutationKey = ["createCompletion"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCompletion>>,
+    { data: BodyType<CreateCompletionBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCompletion(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCompletionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCompletion>>
+>;
+export type CreateCompletionMutationBody = BodyType<CreateCompletionBody>;
+export type CreateCompletionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Mark a habit as complete for a date
+ */
+export const useCreateCompletion = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCompletion>>,
+    TError,
+    { data: BodyType<CreateCompletionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCompletion>>,
+  TError,
+  { data: BodyType<CreateCompletionBody> },
+  TContext
+> => {
+  return useMutation(getCreateCompletionMutationOptions(options));
+};
+
+/**
+ * @summary Unmark a habit completion for a date
+ */
+export const getDeleteCompletionUrl = () => {
+  return `/api/completions`;
+};
+
+export const deleteCompletion = async (
+  deleteCompletionBody: DeleteCompletionBody,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteCompletionUrl(), {
+    ...options,
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(deleteCompletionBody),
+  });
+};
+
+export const getDeleteCompletionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCompletion>>,
+    TError,
+    { data: BodyType<DeleteCompletionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCompletion>>,
+  TError,
+  { data: BodyType<DeleteCompletionBody> },
+  TContext
+> => {
+  const mutationKey = ["deleteCompletion"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCompletion>>,
+    { data: BodyType<DeleteCompletionBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return deleteCompletion(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCompletionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCompletion>>
+>;
+export type DeleteCompletionMutationBody = BodyType<DeleteCompletionBody>;
+export type DeleteCompletionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Unmark a habit completion for a date
+ */
+export const useDeleteCompletion = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCompletion>>,
+    TError,
+    { data: BodyType<DeleteCompletionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCompletion>>,
+  TError,
+  { data: BodyType<DeleteCompletionBody> },
+  TContext
+> => {
+  return useMutation(getDeleteCompletionMutationOptions(options));
+};
+
+/**
+ * @summary Get today's completion stats
+ */
+export const getGetTodayStatsUrl = () => {
+  return `/api/stats/today`;
+};
+
+export const getTodayStats = async (
+  options?: RequestInit,
+): Promise<TodayStats> => {
+  return customFetch<TodayStats>(getGetTodayStatsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTodayStatsQueryKey = () => {
+  return [`/api/stats/today`] as const;
+};
+
+export const getGetTodayStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTodayStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getTodayStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTodayStatsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTodayStats>>> = ({
+    signal,
+  }) => getTodayStats({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTodayStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTodayStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTodayStats>>
+>;
+export type GetTodayStatsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get today's completion stats
+ */
+
+export function useGetTodayStats<
+  TData = Awaited<ReturnType<typeof getTodayStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getTodayStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTodayStatsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get current streaks for all habits
+ */
+export const getGetStreaksUrl = () => {
+  return `/api/stats/streaks`;
+};
+
+export const getStreaks = async (
+  options?: RequestInit,
+): Promise<HabitStreak[]> => {
+  return customFetch<HabitStreak[]>(getGetStreaksUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStreaksQueryKey = () => {
+  return [`/api/stats/streaks`] as const;
+};
+
+export const getGetStreaksQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStreaks>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStreaks>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStreaksQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStreaks>>> = ({
+    signal,
+  }) => getStreaks({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStreaks>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStreaksQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStreaks>>
+>;
+export type GetStreaksQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get current streaks for all habits
+ */
+
+export function useGetStreaks<
+  TData = Awaited<ReturnType<typeof getStreaks>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStreaks>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStreaksQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get weekly completion rates for the past 7 days
+ */
+export const getGetWeeklyStatsUrl = () => {
+  return `/api/stats/weekly`;
+};
+
+export const getWeeklyStats = async (
+  options?: RequestInit,
+): Promise<DayStat[]> => {
+  return customFetch<DayStat[]>(getGetWeeklyStatsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWeeklyStatsQueryKey = () => {
+  return [`/api/stats/weekly`] as const;
+};
+
+export const getGetWeeklyStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWeeklyStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getWeeklyStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetWeeklyStatsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeeklyStats>>> = ({
+    signal,
+  }) => getWeeklyStats({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWeeklyStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWeeklyStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWeeklyStats>>
+>;
+export type GetWeeklyStatsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get weekly completion rates for the past 7 days
+ */
+
+export function useGetWeeklyStats<
+  TData = Awaited<ReturnType<typeof getWeeklyStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getWeeklyStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWeeklyStatsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

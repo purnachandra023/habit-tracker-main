@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: habits
+    description: Habits management
+  - name: completions
+    description: Daily habit completions
+  - name: stats
+    description: Statistics and analytics
 paths:
   /healthz:
     get:
@@ -24,6 +29,208 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /habits:
+    get:
+      operationId: getHabits
+      tags: [habits]
+      summary: List all habits
+      responses:
+        "200":
+          description: List of habits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+    post:
+      operationId: createHabit
+      tags: [habits]
+      summary: Create a new habit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHabitBody"
+      responses:
+        "201":
+          description: Created habit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+
+  /habits/{id}:
+    get:
+      operationId: getHabit
+      tags: [habits]
+      summary: Get a single habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Habit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateHabit
+      tags: [habits]
+      summary: Update a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHabitBody"
+      responses:
+        "200":
+          description: Updated habit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteHabit
+      tags: [habits]
+      summary: Delete a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /habits/{id}/completions:
+    get:
+      operationId: getHabitCompletions
+      tags: [completions]
+      summary: Get completions for a habit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of completions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Completion"
+
+  /completions:
+    post:
+      operationId: createCompletion
+      tags: [completions]
+      summary: Mark a habit as complete for a date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompletionBody"
+      responses:
+        "201":
+          description: Created completion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Completion"
+    delete:
+      operationId: deleteCompletion
+      tags: [completions]
+      summary: Unmark a habit completion for a date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteCompletionBody"
+      responses:
+        "204":
+          description: Deleted
+
+  /stats/today:
+    get:
+      operationId: getTodayStats
+      tags: [stats]
+      summary: Get today's completion stats
+      responses:
+        "200":
+          description: Today's stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodayStats"
+
+  /stats/streaks:
+    get:
+      operationId: getStreaks
+      tags: [stats]
+      summary: Get current streaks for all habits
+      responses:
+        "200":
+          description: Streaks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HabitStreak"
+
+  /stats/weekly:
+    get:
+      operationId: getWeeklyStats
+      tags: [stats]
+      summary: Get weekly completion rates for the past 7 days
+      responses:
+        "200":
+          description: Weekly stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DayStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +241,153 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Habit:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        color:
+          type: string
+        icon:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - color
+        - icon
+        - createdAt
+
+    CreateHabitBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        color:
+          type: string
+        icon:
+          type: string
+      required:
+        - name
+        - color
+        - icon
+
+    UpdateHabitBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        color:
+          type: string
+        icon:
+          type: string
+
+    Completion:
+      type: object
+      properties:
+        id:
+          type: integer
+        habitId:
+          type: integer
+        completedDate:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - habitId
+        - completedDate
+        - createdAt
+
+    CreateCompletionBody:
+      type: object
+      properties:
+        habitId:
+          type: integer
+        completedDate:
+          type: string
+          format: date
+      required:
+        - habitId
+        - completedDate
+
+    DeleteCompletionBody:
+      type: object
+      properties:
+        habitId:
+          type: integer
+        completedDate:
+          type: string
+          format: date
+      required:
+        - habitId
+        - completedDate
+
+    TodayStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        completed:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - total
+        - completed
+        - percentage
+
+    HabitStreak:
+      type: object
+      properties:
+        habitId:
+          type: integer
+        habitName:
+          type: string
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+      required:
+        - habitId
+        - habitName
+        - currentStreak
+        - longestStreak
+
+    DayStat:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        total:
+          type: integer
+        completed:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - date
+        - total
+        - completed
+        - percentage

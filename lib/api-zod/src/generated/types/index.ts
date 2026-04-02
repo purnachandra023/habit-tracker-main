@@ -6,4 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./completion";
+export * from "./createCompletionBody";
+export * from "./createHabitBody";
+export * from "./dayStat";
+export * from "./deleteCompletionBody";
+export * from "./errorResponse";
+export * from "./habit";
+export * from "./habitStreak";
 export * from "./healthStatus";
+export * from "./todayStats";
+export * from "./updateHabitBody";
