@@ -381,3 +381,10 @@ export default function HabitsPage() {
     </div>
   );
 }
+
+function formatTime(time: string): string {
+  const [hh, mm] = time.split(":").map(Number);
+  const period = hh >= 12 ? "PM" : "AM";
+  const h = hh % 12 || 12;
+  return `${h}:${String(mm).padStart(2, "0")} ${period}`;
+}
